@@ -54,16 +54,16 @@ export const COUNTING_STAGES = [
 ];
 
 const THEMES = [
-  { emoji: '🍓', name: '딸기' },
-  { emoji: '🧁', name: '컵케이크' },
-  { emoji: '🌷', name: '튤립' },
-  { emoji: '🦋', name: '나비' },
-  { emoji: '🍬', name: '사탕' },
-  { emoji: '🎀', name: '리본' },
-  { emoji: '🍑', name: '복숭아' },
-  { emoji: '⭐', name: '별사탕' },
-  { emoji: '🍒', name: '체리' },
-  { emoji: '🥕', name: '당근' },
+  { key: 'strawberry', emoji: '🍓', name: '딸기', hasBatchim: false },
+  { key: 'cupcake', emoji: '🧁', name: '컵케이크', hasBatchim: false },
+  { key: 'tulip', emoji: '🌷', name: '튤립', hasBatchim: true },
+  { key: 'butterfly', emoji: '🦋', name: '나비', hasBatchim: false },
+  { key: 'candy', emoji: '🍬', name: '사탕', hasBatchim: true },
+  { key: 'ribbon', emoji: '🎀', name: '리본', hasBatchim: true },
+  { key: 'peach', emoji: '🍑', name: '복숭아', hasBatchim: false },
+  { key: 'star', emoji: '⭐', name: '별사탕', hasBatchim: true },
+  { key: 'cherry', emoji: '🍒', name: '체리', hasBatchim: false },
+  { key: 'carrot', emoji: '🥕', name: '당근', hasBatchim: true },
 ];
 
 const ROUND_LENGTH = 6;
@@ -148,15 +148,30 @@ export function startCountingStage({ stageId, container, onBack, onComplete, onC
       if (q.answer === 0) {
         return `바구니를 텅 비워서 ${q.theme.name} 0개로 만들어 주세요!`;
       }
-      return `모모의 바구니에 ${q.theme.name}를 ${q.answer}개 담아 주세요!`;
+      const reul = q.theme.hasBatchim ? '을' : '를';
+      return `모모의 바구니에 ${q.theme.name}${reul} ${q.answer}개 담아 주세요!`;
     }
-    return `${q.theme.name}가 모두 몇 개일까요?`;
+    const ga = q.theme.hasBatchim ? '이' : '가';
+    return `${q.theme.name}${ga} 모두 몇 개일까요?`;
   }
 
   function speakCurrentPrompt(force = false) {
     const q = currentQ();
     if (!q) return;
-    sound.speak(getPromptText(q), { force });
+    const fallback = getPromptText(q);
+    if (stage.mode === 'basket') {
+      if (q.answer === 0) {
+        sound.speakClip('cnt_bask_zero', { force, fallbackText: fallback });
+      } else {
+        sound.speakSequence([`cnt_bask_${q.theme.key}`, `cnt_${q.answer}`, 'cnt_bask_tail'], {
+          force,
+          fallbackText: fallback,
+          gapSec: 0.025,
+        });
+      }
+      return;
+    }
+    sound.speakClip(`cnt_ask_${q.theme.key}`, { force, fallbackText: fallback });
   }
 
   function renderCountGrid(q) {
@@ -253,7 +268,7 @@ export function startCountingStage({ stageId, container, onBack, onComplete, onC
         ? '맞아요! 하나도 없을 때는 숫자 0이에요! 최고예요 ⭐'
         : `딩동댕! 딱 ${q.answer}개예요! 별사탕 +2개 ⭐`;
     feedback = { type: 'ok', text: praise };
-    sound.speak(q.answer === 0 ? '맞아요! 영 개예요! 정말 잘했어요!' : `딩동댕! ${q.answer}개예요! 정말 잘했어요!`, { force: false });
+    sound.speakPraise({ force: false });
     render();
   }
 
@@ -263,7 +278,10 @@ export function startCountingStage({ stageId, container, onBack, onComplete, onC
     store.recordAnswer(false, 0);
     sound.playWrong();
     feedback = { type: 'try', text: pickedText };
-    sound.speak('괜찮아! 그림을 하나씩 톡톡 눌러서 같이 세어 볼까?', { force: false });
+    sound.speakClip('try_count', {
+      force: false,
+      fallbackText: '괜찮아! 그림을 하나씩 톡톡 눌러서 같이 세어 볼까?',
+    });
     render();
   }
 
@@ -375,7 +393,7 @@ export function startCountingStage({ stageId, container, onBack, onComplete, onC
           const nextNum = countedMap.size + 1;
           countedMap.set(idx, nextNum);
           sound.playCountNote(nextNum);
-          sound.speak(String(nextNum), { force: false, rate: 1.05 });
+          sound.speakClip(`n_${nextNum}`, { force: false, fallbackText: String(nextNum) });
           render();
         } else {
           const n = countedMap.get(idx);
@@ -410,7 +428,7 @@ export function startCountingStage({ stageId, container, onBack, onComplete, onC
       if (locked || basketCount >= 20) return;
       basketCount += 1;
       sound.playCountNote(basketCount);
-      sound.speak(String(basketCount), { force: false, rate: 1.08 });
+      sound.speakClip(`n_${basketCount}`, { force: false, fallbackText: String(basketCount) });
       render();
     });
 
@@ -418,7 +436,7 @@ export function startCountingStage({ stageId, container, onBack, onComplete, onC
       if (locked || basketCount > 15) return;
       basketCount += 5;
       sound.playSparkle();
-      sound.speak(`${basketCount}개`, { force: false, rate: 1.02 });
+      sound.speakClip(`cnt_${basketCount}`, { force: false, fallbackText: `${basketCount}개` });
       render();
     });
 

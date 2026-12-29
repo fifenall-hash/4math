@@ -128,7 +128,11 @@ export function startAdditionStage({ stageId, container, onBack, onComplete, onC
   function speakPrompt(force = false) {
     const q = currentQ();
     if (!q) return;
-    sound.speak(`${q.a} 더하기 ${q.b}는 얼마일까요?`, { force });
+    sound.speakSequence([`add_a_${q.a}`, `add_b_${q.b}`], {
+      force,
+      fallbackText: `${q.a} 더하기 ${q.b}는 얼마일까요?`,
+      gapSec: 0.025,
+    });
   }
 
   function buildHintText(q) {
@@ -177,7 +181,7 @@ export function startAdditionStage({ stageId, container, onBack, onComplete, onC
       sound.playCorrect();
       onCelebrate?.('mini');
       feedback = { type: 'ok', text: `완벽해요! ${q.a} + ${q.b} = ${q.answer}이에요! 별사탕 +2개 ⭐` };
-      sound.speak(`딩동댕! ${q.a} 더하기 ${q.b}는 ${q.answer}이에요! 정말 잘했어요!`, { force: false });
+      sound.speakPraise({ force: false });
       render();
     } else {
       streak = 0;
@@ -187,7 +191,10 @@ export function startAdditionStage({ stageId, container, onBack, onComplete, onC
       store.recordAnswer(false, 0);
       sound.playWrong();
       feedback = { type: 'try', text: `조금 아쉬워요! 그림을 톡톡 세어 보거나 모모 힌트를 봐 볼까요?` };
-      sound.speak('괜찮아! 그림을 하나씩 세어 보면서 다시 도전해 볼까?', { force: false });
+      sound.speakClip('try_add', {
+        force: false,
+        fallbackText: '괜찮아! 그림을 하나씩 세어 보면서 다시 도전해 볼까?',
+      });
       render();
     }
   }
@@ -243,7 +250,7 @@ export function startAdditionStage({ stageId, container, onBack, onComplete, onC
         <div class="momo-prompt-bar">
           <div class="momo-mini-wrap">${renderMomoSVG({ mood: momoMood, size: 78, showBg: true })}</div>
           <div class="prompt-text-wrap">
-            <div class="prompt-main">${q.a} + ${q.b} 는 얼마일까요?</div>
+            <div class="prompt-main">${q.a} + ${q.b}${[0, 1, 3, 6, 7, 8].includes(q.b) ? '은' : '는'} 얼마일까요?</div>
             <div class="prompt-sub">${q.treat.name}를 합치면 모두 몇 개가 될까요?</div>
           </div>
           <button type="button" class="speak-btn" id="btnSpeakPrompt" title="다시 듣기">🔊</button>
@@ -352,7 +359,7 @@ export function startAdditionStage({ stageId, container, onBack, onComplete, onC
           const nextNum = countedKeys.size + 1;
           countedKeys.set(key, nextNum);
           sound.playCountNote(nextNum);
-          sound.speak(String(nextNum), { force: false, rate: 1.06 });
+          sound.speakClip(`n_${nextNum}`, { force: false, fallbackText: String(nextNum) });
           render();
         } else {
           sound.playCountNote(countedKeys.get(key));

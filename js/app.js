@@ -235,7 +235,7 @@ function renderHome() {
     homeMood = 'cheer';
     sound.playSparkle();
     launchConfetti('mini');
-    sound.speak(MOMO_GREETINGS[greetingIdx], { force: false });
+    sound.speakClip(`greet_${greetingIdx}`, { force: false, fallbackText: MOMO_GREETINGS[greetingIdx] });
     renderHome();
     setTimeout(() => {
       if (homeMood === 'cheer') homeMood = 'happy';
@@ -354,7 +354,10 @@ function renderStageSelect(moduleKey) {
 function renderRoundComplete({ stageTitle, earnedStars, newlySticker, replay, backToList }) {
   sound.playFanfare();
   launchConfetti('big');
-  sound.speak(`와아! 정말 대단해! 별사탕 ${earnedStars}개를 받았어요!`, { force: false });
+  sound.speakClip('clear_0', {
+    force: false,
+    fallbackText: `우와! 정말 대단해! 이번 단계를 멋지게 끝냈어!`,
+  });
 
   mainView.innerHTML = `
     <section class="result-card">
@@ -468,7 +471,7 @@ function renderDressupRoom() {
           sound.playFanfare();
           launchConfetti('mini');
           showToast(`🎉 ${res.item.name}을(를) 얻어서 모모에게 꾸며 주었어요!`);
-          sound.speak(`와아! ${res.item.name} 너무 예쁘다! 고마워!`, { force: false });
+          sound.speakClip('dress_0', { force: false, fallbackText: '우와! 너무 예쁘다! 고마워!' });
         } else {
           sound.playSparkle();
           showToast(`🎀 ${res.item.name} 착용 완료!`);

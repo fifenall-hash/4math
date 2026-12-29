@@ -435,6 +435,18 @@ button {
 .mini-chip.clickable:active {
   transform: scale(0.95);
 }
+.mini-chip.active-chip {
+  background: linear-gradient(180deg, #ff85b3, #ff5c93);
+  border-color: #db2777;
+  color: #ffffff;
+}
+.clickable-lcd {
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.clickable-lcd:active {
+  transform: scale(0.97);
+}
 
 /* ================= Home Module Cards ================= */
 .section-label {

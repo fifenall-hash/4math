@@ -1,10 +1,9 @@
 /**
- * 4math — ⏰ 디지털 시계 읽기 학습 모듈 + 자유 시계 놀이터
- * - 1단계: 정각 읽기 (:00)
- * - 2단계: 30분(반) 읽기 (:00, :30)
- * - 3단계: 5분·10분 단위 읽기 (:05 ~ :55, 앞의 0 읽기 연습 포함!)
- * - 4단계: 디지털 시계 직접 맞추기 (시/분 버튼 조작)
- * - 보너스: 🎀 모모의 자유 시계 놀이터 (아무 시간이나 맞추고 음성으로 들어보기)
+ * 4math — ⏰ 디지털 시계 읽기 학습 모듈 + 모모의 자유 시계 놀이터
+ * - 1~3단계: 한글로 제시된 시각("여섯 시를 나타내는 시계를 찾아 주세요!")을 보고 디지털 시계 고르기
+ *   (문항에 아라비아 숫자를 노출하지 않아 진짜 시계 읽기 능력을 기름)
+ * - 4단계: 한글로 제시된 시각으로 토끼 디지털 시계 직접 맞추기
+ * - 자유 놀이: 무작위 디지털 시각을 보여주고 귀여운 모모 보이스로 읽어주기
  */
 
 import { renderMomoSVG } from '../bunny.js';
@@ -15,24 +14,24 @@ export const CLOCK_STAGES = [
   {
     id: 'clock_1',
     badge: '1단계',
-    title: '정각 읽기 (:00)',
-    desc: '분이 00일 때는 정각! 3시, 8시처럼 깔끔하게 읽어요.',
+    title: '정각 찾기 (:00)',
+    desc: '한 시, 여섯 시, 열두 시처럼 정각을 나타내는 시계를 찾아요!',
     emoji: '⏰',
     kind: 'quiz',
   },
   {
     id: 'clock_2',
     badge: '2단계',
-    title: '30분(반) 읽기 (:30)',
-    desc: '7시 30분, 12시 30분처럼 정각과 30분을 익혀요!',
+    title: '삼십 분 찾기 (:30)',
+    desc: '일곱 시 삼십 분, 두 시처럼 정각과 삼십 분 시계를 찾아요!',
     emoji: '🌤️',
     kind: 'quiz',
   },
   {
     id: 'clock_3',
     badge: '3단계',
-    title: '5분 단위 읽기 (:05 ~ :55)',
-    desc: '05는 5분! 15분, 25분, 40분 등 다양한 분을 읽어요.',
+    title: '오 분 단위 찾기 (:05 ~ :55)',
+    desc: '오 분, 십오 분, 사십 분 등 다양한 분 시계를 찾아 보아요!',
     emoji: '🦋',
     kind: 'quiz',
   },
@@ -40,7 +39,7 @@ export const CLOCK_STAGES = [
     id: 'clock_4',
     badge: '4단계',
     title: '시계 직접 맞추기',
-    desc: '토끼 시계의 시·분 버튼을 눌러 약속 시간을 맞춰요!',
+    desc: '모모가 불러 주는 시각으로 토끼 시계를 직접 맞춰요!',
     emoji: '👑',
     kind: 'set',
   },
@@ -48,7 +47,7 @@ export const CLOCK_STAGES = [
     id: 'clock_explore',
     badge: '자유 놀이',
     title: '모모의 자유 시계 놀이터',
-    desc: '시계를 마음대로 돌려 보고 모모가 읽어 주는 시간을 들어요!',
+    desc: '무작위로 나오는 디지털 시각을 보고 모모의 목소리로 읽는 법을 배워요!',
     emoji: '🎀',
     kind: 'explore',
   },
@@ -56,28 +55,45 @@ export const CLOCK_STAGES = [
 
 const ROUND_LENGTH = 6;
 
+const HOURS_KR = [
+  '',
+  '한 시',
+  '두 시',
+  '세 시',
+  '네 시',
+  '다섯 시',
+  '여섯 시',
+  '일곱 시',
+  '여덟 시',
+  '아홉 시',
+  '열 시',
+  '열한 시',
+  '열두 시',
+];
+
+const DIGITS_SINO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+
 export function pad2(n) {
   return String(n).padStart(2, '0');
 }
 
-export function formatTimeKR(hour, min) {
-  if (min === 0) return `${hour}시`;
-  return `${hour}시 ${min}분`;
+/** 분을 순수 한글로 변환 (0 -> '', 5 -> '오 분', 30 -> '삼십 분', 47 -> '사십칠 분') */
+export function minuteToWordsKR(min) {
+  if (min === 0) return '';
+  const tens = Math.floor(min / 10);
+  const ones = min % 10;
+  const tensStr = tens === 0 ? '' : tens === 1 ? '십' : `${DIGITS_SINO[tens]}십`;
+  const onesStr = ones === 0 ? '' : DIGITS_SINO[ones];
+  return `${tensStr}${onesStr} 분`;
 }
 
-export function getRoutineScene(ampm, hour) {
-  if (ampm === '오전') {
-    if (hour === 12 || hour <= 5) return { icon: '🌙', label: '코~ 새벽 꿈나라', mood: 'night' };
-    if (hour <= 7) return { icon: '🌅', label: '일어나서 기지개!', mood: 'happy' };
-    if (hour <= 9) return { icon: '🥞', label: '맛있는 아침 식사', mood: 'cheer' };
-    return { icon: '🎨', label: '신나는 오전 놀이', mood: 'happy' };
+/** 시각을 아라비아 숫자 없이 순수 한글로 변환 (예: 6, 0 -> '여섯 시', 7, 30 -> '일곱 시 삼십 분') */
+export function formatTimeWordsKR(hour, min, { includeJeonggak = false } = {}) {
+  const hWord = HOURS_KR[hour] || `${hour} 시`;
+  if (min === 0) {
+    return includeJeonggak ? `${hWord} 정각` : hWord;
   }
-  // 오후
-  if (hour === 12 || hour === 1) return { icon: '🍱', label: '냠냠 점심 시간', mood: 'cheer' };
-  if (hour <= 4) return { icon: '🍓', label: '달콤한 간식 시간', mood: 'happy' };
-  if (hour <= 6) return { icon: '🌷', label: '놀이터 산책 시간', mood: 'happy' };
-  if (hour <= 8) return { icon: '🛁', label: '보글보글 목욕·저녁', mood: 'happy' };
-  return { icon: '🌙', label: '별빛 보며 잘 시간', mood: 'night' };
+  return `${hWord} ${minuteToWordsKR(min)}`;
 }
 
 function shuffle(arr) {
@@ -89,8 +105,7 @@ function shuffle(arr) {
   return copy;
 }
 
-function renderBunnyClockHTML({ ampm, hour, min, showLegend = true }) {
-  const scene = getRoutineScene(ampm, hour);
+function renderBunnyClockHTML({ hour, min, showLegend = true, clickable = false }) {
   return `
     <div class="bunny-clock-wrap">
       <div class="clock-ears" aria-hidden="true">
@@ -99,20 +114,15 @@ function renderBunnyClockHTML({ ampm, hour, min, showLegend = true }) {
       </div>
       <div class="bunny-clock-body">
         <div class="clock-bow-badge" aria-hidden="true">🎀</div>
-        <div class="clock-ampm-row ${ampm === '오후' ? 'pm' : ''}">
-          <span>${scene.icon}</span>
-          <strong>${ampm}</strong>
-          <span>· ${scene.label}</span>
-        </div>
-        <div class="clock-lcd" role="img" aria-label="디지털 시계 ${pad2(hour)}시 ${pad2(min)}분">
+        <div class="clock-lcd ${clickable ? 'clickable-lcd' : ''}" id="bunnyClockLcd" role="img" aria-label="디지털 시계 ${pad2(hour)}:${pad2(min)}">
           <span class="lcd-hour">${pad2(hour)}</span>
           <span class="lcd-colon">:</span>
           <span class="lcd-min">${pad2(min)}</span>
         </div>
         ${showLegend ? `
           <div class="clock-legend-row">
-            <span class="legend-hour">💗 앞에는 <strong>시</strong> (${hour}시)</span>
-            <span class="legend-min">💙 뒤에는 <strong>분</strong> (${min}분)</span>
+            <span class="legend-hour">💗 앞 숫자 = <strong>시</strong></span>
+            <span class="legend-min">💙 뒤 숫자 = <strong>분</strong></span>
           </div>
         ` : ''}
       </div>
@@ -126,19 +136,17 @@ function buildTimeChoices(answer, allowedMins) {
   const used = new Set([key(answer)]);
 
   const candidates = [];
-  // 비슷한 시간 오답 생성
   for (const dh of [-2, -1, 1, 2, 3]) {
-    let nh = ((answer.hour - 1 + dh + 12) % 12) + 1;
+    const nh = ((answer.hour - 1 + dh + 12) % 12) + 1;
     candidates.push({ hour: nh, min: answer.min });
   }
   for (const m of allowedMins) {
     if (m !== answer.min) {
       candidates.push({ hour: answer.hour, min: m });
-      let nh = ((answer.hour % 12) + 1);
+      const nh = (answer.hour % 12) + 1;
       candidates.push({ hour: nh, min: m });
     }
   }
-  // 시와 분 숫자 헷갈리기 유도 (교육적!)
   if (answer.min > 0 && answer.min <= 12 && answer.min !== answer.hour) {
     candidates.push({ hour: answer.min, min: answer.hour <= 55 ? answer.hour : 0 });
   }
@@ -156,7 +164,6 @@ function buildTimeChoices(answer, allowedMins) {
 
 function generateClockQuestions(stageId) {
   const hours = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  const ampms = ['오전', '오후'];
 
   let allowedMins = [0];
   if (stageId === 'clock_2') allowedMins = [0, 30];
@@ -168,18 +175,15 @@ function generateClockQuestions(stageId) {
     const hour = hours[i % hours.length];
     let min = allowedMins[i % allowedMins.length];
     if (stageId === 'clock_2') {
-      min = i < 4 ? 30 : 0; // 30분 위주로 출제
+      min = i < 4 ? 30 : 0;
     } else if (stageId === 'clock_3') {
-      // 05분 꼭 포함해서 앞자리 0 읽기 연습
       min = i === 0 ? 5 : shuffle(allowedMins)[0];
     } else if (stageId === 'clock_4') {
       min = [0, 30, 15, 45, 10, 5][i % 6];
     }
 
-    const ampm = ampms[i % 2];
-    // 퀴즈 스테이지에서는 '시계 보고 시간 고르기(read)'와 '시간 듣고 시계 고르기(pickClock)'를 섞음
-    const format = stageId === 'clock_4' ? 'set' : i % 3 === 2 ? 'pickClock' : 'read';
-    const answer = { hour, min, ampm };
+    const format = stageId === 'clock_4' ? 'set' : 'pickClock';
+    const answer = { hour, min };
     questions.push({
       ...answer,
       format,
@@ -189,21 +193,43 @@ function generateClockQuestions(stageId) {
   return shuffle(questions);
 }
 
-/* ==================== 자유 시계 놀이터 ==================== */
-function startClockExplorer({ container, onBack }) {
-  let ampm = '오전';
-  let hour = 8;
-  let min = 30;
+function speakClockReading(hour, min, { force = true } = {}) {
+  const fallback = `${formatTimeWordsKR(hour, min, { includeJeonggak: true })}이에요!`;
+  if (min === 0) {
+    sound.speakClip(`clk_read_${hour}_0`, { force, fallbackText: fallback });
+  } else {
+    sound.speakSequence([`h_${hour}`, `m_${min}`, 'clk_tail_iyeyo'], {
+      force,
+      fallbackText: fallback,
+      gapSec: 0.02,
+    });
+  }
+}
 
-  function speakCurrent(force = true) {
-    const scene = getRoutineScene(ampm, hour);
-    const timeStr = min === 0 ? `${ampm} ${hour}시 정각이에요!` : `${ampm} ${hour}시 ${min}분이에요!`;
-    sound.speak(`${timeStr} ${scene.label}`, { force });
+/* ==================== 🎀 모모의 자유 시계 놀이터 (무작위 시각 + 음성 읽기) ==================== */
+function startClockExplorer({ container, onBack }) {
+  let rangeMode = 'all'; // 'all' (0~59) | 'five' (5분 단위) | 'half' (정각/30분)
+  let current = { hour: 1, min: 0 };
+
+  function pickRandomTime() {
+    let nextH = current.hour;
+    let nextM = current.min;
+    for (let tries = 0; tries < 10; tries++) {
+      nextH = Math.floor(Math.random() * 12) + 1;
+      if (rangeMode === 'half') {
+        nextM = Math.random() < 0.5 ? 0 : 30;
+      } else if (rangeMode === 'five') {
+        nextM = Math.floor(Math.random() * 12) * 5;
+      } else {
+        nextM = Math.floor(Math.random() * 60);
+      }
+      if (nextH !== current.hour || nextM !== current.min) break;
+    }
+    current = { hour: nextH, min: nextM };
   }
 
   function render() {
-    const scene = getRoutineScene(ampm, hour);
-    const readLabel = min === 0 ? `${ampm} ${hour}시 (정각)` : `${ampm} ${hour}시 ${min}분${min === 30 ? ' (반)' : ''}`;
+    const readText = formatTimeWordsKR(current.hour, current.min, { includeJeonggak: true });
 
     container.innerHTML = `
       <div class="sub-header">
@@ -212,49 +238,27 @@ function startClockExplorer({ container, onBack }) {
       </div>
 
       <section class="quiz-shell">
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="mini-chip clickable ${rangeMode === 'all' ? 'active-chip' : ''}" data-range="all">🎲 모든 시각</button>
+          <button type="button" class="mini-chip lav clickable ${rangeMode === 'five' ? 'active-chip' : ''}" data-range="five">✨ 오 분 단위</button>
+          <button type="button" class="mini-chip clickable ${rangeMode === 'half' ? 'active-chip' : ''}" data-range="half">⏰ 정각 · 삼십 분</button>
+        </div>
+
         <div class="momo-prompt-bar">
-          <div class="momo-mini-wrap">${renderMomoSVG({ mood: scene.mood, size: 84, showBg: true })}</div>
+          <div class="momo-mini-wrap">${renderMomoSVG({ mood: 'cheer', size: 82, showBg: true })}</div>
           <div class="prompt-text-wrap">
-            <div class="prompt-main">${readLabel}</div>
-            <div class="prompt-sub">${scene.icon} 모모는 지금 <strong>${scene.label}</strong> 중이에요!</div>
+            <div class="prompt-main" style="font-size:clamp(1.3rem, 4.2vw, 1.7rem);color:#db2777;">${readText}</div>
+            <div class="prompt-sub">시계를 누르거나 아래 버튼으로 다른 시각을 들어 보아요!</div>
           </div>
-          <button type="button" class="speak-btn" id="btnReadClock" title="시간 읽어주기">🔊</button>
+          <button type="button" class="speak-btn" id="btnReadAgain" title="다시 듣기">🔊</button>
         </div>
 
         <div class="clock-stage">
-          ${renderBunnyClockHTML({ ampm, hour, min, showLegend: true })}
+          ${renderBunnyClockHTML({ hour: current.hour, min: current.min, showLegend: true, clickable: true })}
 
-          <div class="clock-adjusters">
-            <div class="adj-group">
-              <div class="adj-label">💗 시 바꾸기</div>
-              <div class="adj-btns">
-                <button type="button" class="adj-btn" id="btnHDown">▼</button>
-                <button type="button" class="adj-btn" id="btnHUp">▲</button>
-              </div>
-            </div>
-
-            <div class="adj-group min">
-              <div class="adj-label">💙 분 (5분씩)</div>
-              <div class="adj-btns">
-                <button type="button" class="adj-btn" id="btnM5Down">-5</button>
-                <button type="button" class="adj-btn" id="btnM5Up">+5</button>
-              </div>
-            </div>
-
-            <div class="adj-group min">
-              <div class="adj-label">✨ 분 (1분씩)</div>
-              <div class="adj-btns">
-                <button type="button" class="adj-btn" id="btnM1Down">-1</button>
-                <button type="button" class="adj-btn" id="btnM1Up">+1</button>
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="candy-btn soft" id="btnToggleAmPm">${ampm === '오전' ? '☀️ 오전 → 🌙 오후' : '🌙 오후 → ☀️ 오전'}</button>
-            <button type="button" class="candy-btn sky" id="btnPresetMorning">🌅 아침 08:00</button>
-            <button type="button" class="candy-btn" id="btnPresetSnack">🍓 간식 03:30</button>
-            <button type="button" class="candy-btn lav" id="btnPresetSleep">🌙 잘 시간 09:00</button>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+            <button type="button" class="candy-btn" id="btnRandomNext">🎲 다른 시각 보기</button>
+            <button type="button" class="candy-btn sky" id="btnHearAgain">🔊 다시 듣기</button>
           </div>
         </div>
       </section>
@@ -266,54 +270,36 @@ function startClockExplorer({ container, onBack }) {
       onBack();
     });
 
-    container.querySelector('#btnReadClock')?.addEventListener('click', () => {
+    const replay = () => {
       sound.playClockTick();
-      speakCurrent(true);
-    });
-
-    const adjustHour = (delta) => {
-      hour = ((hour - 1 + delta + 12) % 12) + 1;
-      sound.playClockTick();
-      render();
-      speakCurrent(false);
-    };
-    const adjustMin = (delta) => {
-      min = (min + delta + 60) % 60;
-      sound.playClockTick();
-      render();
-      speakCurrent(false);
+      speakClockReading(current.hour, current.min, { force: true });
     };
 
-    container.querySelector('#btnHUp')?.addEventListener('click', () => adjustHour(1));
-    container.querySelector('#btnHDown')?.addEventListener('click', () => adjustHour(-1));
-    container.querySelector('#btnM5Up')?.addEventListener('click', () => adjustMin(5));
-    container.querySelector('#btnM5Down')?.addEventListener('click', () => adjustMin(-5));
-    container.querySelector('#btnM1Up')?.addEventListener('click', () => adjustMin(1));
-    container.querySelector('#btnM1Down')?.addEventListener('click', () => adjustMin(-1));
+    container.querySelector('#btnReadAgain')?.addEventListener('click', replay);
+    container.querySelector('#btnHearAgain')?.addEventListener('click', replay);
+    container.querySelector('#bunnyClockLcd')?.addEventListener('click', replay);
 
-    container.querySelector('#btnToggleAmPm')?.addEventListener('click', () => {
-      ampm = ampm === '오전' ? '오후' : '오전';
-      sound.playPop();
+    container.querySelector('#btnRandomNext')?.addEventListener('click', () => {
+      sound.playSparkle();
+      pickRandomTime();
       render();
-      speakCurrent(true);
+      speakClockReading(current.hour, current.min, { force: true });
     });
 
-    container.querySelector('#btnPresetMorning')?.addEventListener('click', () => {
-      ampm = '오전'; hour = 8; min = 0;
-      sound.playSparkle(); render(); speakCurrent(true);
-    });
-    container.querySelector('#btnPresetSnack')?.addEventListener('click', () => {
-      ampm = '오후'; hour = 3; min = 30;
-      sound.playSparkle(); render(); speakCurrent(true);
-    });
-    container.querySelector('#btnPresetSleep')?.addEventListener('click', () => {
-      ampm = '오후'; hour = 9; min = 0;
-      sound.playSparkle(); render(); speakCurrent(true);
+    container.querySelectorAll('[data-range]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rangeMode = btn.dataset.range;
+        sound.playPop();
+        pickRandomTime();
+        render();
+        speakClockReading(current.hour, current.min, { force: true });
+      });
     });
   }
 
+  pickRandomTime();
   render();
-  speakCurrent(false);
+  speakClockReading(current.hour, current.min, { force: false });
 }
 
 /* ==================== 시계 퀴즈 / 맞추기 스테이지 ==================== */
@@ -332,7 +318,6 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
   let momoMood = 'thinking';
   let feedback = null;
 
-  // For 'set' mode (4단계 시계 직접 맞추기)
   let userHour = 12;
   let userMin = 0;
 
@@ -346,19 +331,43 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
   }
 
   function getPromptText(q) {
+    const words = formatTimeWordsKR(q.hour, q.min);
     if (q.format === 'set') {
-      return `토끼 시계를 ${formatTimeKR(q.hour, q.min)}으로 맞춰 주세요!`;
+      const josa = q.min === 0 ? '로' : '으로';
+      return `토끼 시계를 ${words}${josa} 맞춰 주세요!`;
     }
-    if (q.format === 'pickClock') {
-      return `${formatTimeKR(q.hour, q.min)}을 나타내는 시계를 찾아 주세요!`;
-    }
-    return '모모의 토끼 시계는 지금 몇 시 몇 분일까요?';
+    const josa = q.min === 0 ? '를' : '을';
+    return `${words}${josa} 나타내는 시계를 찾아 주세요!`;
   }
 
   function speakPrompt(force = false) {
     const q = currentQ();
     if (!q) return;
-    sound.speak(getPromptText(q), { force });
+    const fallback = getPromptText(q);
+
+    if (q.format === 'set') {
+      const seq = ['clk_head_set', `h_${q.hour}`];
+      if (q.min === 0) {
+        seq.push('clk_tail_set_si');
+      } else {
+        seq.push(`m_${q.min}`, 'clk_tail_set_bun');
+      }
+      sound.speakSequence(seq, { force, fallbackText: fallback, gapSec: 0.025 });
+      return;
+    }
+
+    // pickClock
+    if (q.min === 0) {
+      sound.speakClip(`clk_find_${q.hour}_0`, { force, fallbackText: fallback });
+    } else if (q.min === 30) {
+      sound.speakClip(`clk_find_${q.hour}_30`, { force, fallbackText: fallback });
+    } else {
+      sound.speakSequence([`h_${q.hour}`, `m_${q.min}`, 'clk_tail_find_bun'], {
+        force,
+        fallbackText: fallback,
+        gapSec: 0.02,
+      });
+    }
   }
 
   function handleCorrect(q) {
@@ -371,12 +380,12 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
     sound.playCorrect();
     onCelebrate?.('mini');
 
-    const extra = q.min === 0 ? ' (정각)' : q.min === 30 ? ' (반)' : '';
+    const words = formatTimeWordsKR(q.hour, q.min, { includeJeonggak: q.min === 0 });
     feedback = {
       type: 'ok',
-      text: `딩동댕! ${pad2(q.hour)}:${pad2(q.min)}는 ${formatTimeKR(q.hour, q.min)}${extra}이에요! 별사탕 +2개 ⭐`,
+      text: `딩동댕! ${pad2(q.hour)}:${pad2(q.min)}는 ${words}이에요! 별사탕 +2개 ⭐`,
     };
-    sound.speak(`정답이에요! ${formatTimeKR(q.hour, q.min)}이에요! 정말 잘했어요!`, { force: false });
+    sound.speakPraise({ force: false });
     render();
   }
 
@@ -386,7 +395,10 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
     store.recordAnswer(false, 0);
     sound.playWrong();
     feedback = { type: 'try', text: msg };
-    sound.speak('괜찮아! 분홍색 숫자가 시, 하늘색 숫자가 분이야! 다시 볼까?', { force: false });
+    sound.speakClip('try_clock', {
+      force: false,
+      fallbackText: '괜찮아! 분홍색 숫자가 시, 하늘색 숫자가 분이야! 다시 찾아 볼까?',
+    });
     render();
   }
 
@@ -420,36 +432,11 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
       .join('');
 
     let boardHtml = '';
-    if (q.format === 'read') {
+    if (q.format === 'pickClock') {
       boardHtml = `
-        <div class="clock-stage">
-          ${renderBunnyClockHTML({ ampm: q.ampm, hour: q.hour, min: q.min, showLegend: false })}
-          <div class="clock-legend-row">
-            <span class="legend-hour">💗 앞 숫자 = 시</span>
-            <span class="legend-min">💙 뒤 숫자 = 분</span>
-          </div>
-        </div>
-        <div class="choices-grid">
-          ${q.choices
-            .map((c, idx) => {
-              const isAns = c.hour === q.hour && c.min === q.min;
-              return `
-                <button type="button" class="choice-btn ${locked && isAns ? 'correct' : ''}" data-cidx="${idx}" ${locked ? 'disabled' : ''}>
-                  ${formatTimeKR(c.hour, c.min)}
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
-      `;
-    } else if (q.format === 'pickClock') {
-      const scene = getRoutineScene(q.ampm, q.hour);
-      boardHtml = `
-        <div class="clock-stage">
-          <div class="clock-scene-chip">
-            <span>${scene.icon}</span>
-            <span>목표 시간: <strong style="color:#db2777;font-size:1.35rem;">${formatTimeKR(q.hour, q.min)}</strong></span>
-          </div>
+        <div class="clock-legend-row" style="margin-top:2px;">
+          <span class="legend-hour">💗 앞 숫자 = <strong>시</strong></span>
+          <span class="legend-min">💙 뒤 숫자 = <strong>분</strong></span>
         </div>
         <div class="choices-grid">
           ${q.choices
@@ -469,14 +456,9 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
         </div>
       `;
     } else {
-      // set mode
       boardHtml = `
         <div class="clock-stage">
-          <div class="clock-scene-chip">
-            <span>🎯</span>
-            <span>맞출 시간: <strong style="color:#db2777;font-size:1.35rem;">${formatTimeKR(q.hour, q.min)}</strong></span>
-          </div>
-          ${renderBunnyClockHTML({ ampm: q.ampm, hour: userHour, min: userMin, showLegend: true })}
+          ${renderBunnyClockHTML({ hour: userHour, min: userMin, showLegend: true })}
           <div class="clock-adjusters">
             <div class="adj-group">
               <div class="adj-label">💗 시 조절</div>
@@ -486,7 +468,7 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
               </div>
             </div>
             <div class="adj-group min">
-              <div class="adj-label">💙 분 조절 (5분)</div>
+              <div class="adj-label">💙 분 조절</div>
               <div class="adj-btns">
                 <button type="button" class="adj-btn" id="btnSetMDown" ${locked ? 'disabled' : ''}>-5</button>
                 <button type="button" class="adj-btn" id="btnSetMUp" ${locked ? 'disabled' : ''}>+5</button>
@@ -519,7 +501,7 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
             <div class="prompt-sub">
               ${q.format === 'set'
                 ? '분홍색 시 버튼과 하늘색 분 버튼을 눌러 맞춰 보세요!'
-                : '분홍색 숫자가 "시", 하늘색 숫자가 "분"이에요!'}
+                : '소리를 잘 듣고 알맞은 디지털 시계를 골라 보세요!'}
             </div>
           </div>
           <button type="button" class="speak-btn" id="btnSpeakPrompt" title="다시 듣기">🔊</button>
@@ -547,7 +529,6 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
       speakPrompt(true);
     });
 
-    // Choice handlers
     container.querySelectorAll('.choice-btn[data-cidx]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (locked) return;
@@ -557,12 +538,11 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
         } else {
           btn.classList.add('wrong');
           setTimeout(() => btn.classList.remove('wrong'), 350);
-          handleWrong(`아쉬워요! 💗 앞 숫자는 ${q.hour}시, 💙 뒤 숫자는 ${q.min}분인지 확인해 볼까요?`);
+          handleWrong('아쉬워요! 💗 앞 숫자가 시, 💙 뒤 숫자가 분이에요. 다시 찾아 볼까요?');
         }
       });
     });
 
-    // Set clock handlers
     container.querySelector('#btnSetHUp')?.addEventListener('click', () => {
       if (locked) return;
       userHour = (userHour % 12) + 1;
@@ -593,9 +573,10 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
       if (userHour === q.hour && userMin === q.min) {
         handleCorrect(q);
       } else if (userHour !== q.hour) {
-        handleWrong(`지금은 ${userHour}시예요! 분홍색 시를 ${q.hour}시로 맞춰 볼까요? 💗`);
+        handleWrong(`지금 분홍색 시가 달라요! ${HOURS_KR[q.hour]}로 맞춰 볼까요? 💗`);
       } else {
-        handleWrong(`시는 딱 맞았어요! 이제 하늘색 분을 ${pad2(q.min)}분으로 맞춰 볼까요? 💙`);
+        const targetMinWord = q.min === 0 ? '정각' : minuteToWordsKR(q.min);
+        handleWrong(`시는 딱 맞았어요! 이제 하늘색 분을 ${targetMinWord}으로 맞춰 볼까요? 💙`);
       }
     });
 
