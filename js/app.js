@@ -16,6 +16,7 @@ const btnHomeBrand = document.getElementById('btnHomeBrand');
 const btnStarsNav = document.getElementById('btnStarsNav');
 const btnToggleRead = document.getElementById('btnToggleRead');
 const btnToggleSfx = document.getElementById('btnToggleSfx');
+const btnToggleFullscreen = document.getElementById('btnToggleFullscreen');
 const btnHeaderInstall = document.getElementById('btnHeaderInstall');
 const installBanner = document.getElementById('installBanner');
 const btnBannerInstall = document.getElementById('btnBannerInstall');
@@ -86,9 +87,23 @@ function syncHeader() {
 
 store.subscribe(syncHeader);
 
-/* ================= PWA Install UI ================= */
+/* ================= PWA Install & Fullscreen UI ================= */
+function syncFullscreenBtn(isFs, supported = true) {
+  if (!btnToggleFullscreen) return;
+  if (!supported && isFs) {
+    btnToggleFullscreen.classList.add('hidden');
+    return;
+  }
+  btnToggleFullscreen.classList.remove('hidden');
+  btnToggleFullscreen.setAttribute('aria-pressed', String(!!isFs));
+  btnToggleFullscreen.textContent = isFs ? '🗗' : '⛶';
+  btnToggleFullscreen.title = isFs ? '전체화면 나가기 (ESC)' : '전체화면 켜기';
+  btnToggleFullscreen.classList.toggle('active-fs', !!isFs);
+}
+
 const pwa = new PWAManager({
   onToast: showToast,
+  onFullscreenChange: syncFullscreenBtn,
   onStateChange: (st) => {
     if (!btnHeaderInstall || !installBanner) return;
     if (st.isInstalled) {
@@ -545,6 +560,14 @@ btnToggleSfx?.addEventListener('click', () => {
   const on = sound.toggleSfx();
   syncHeader();
   showToast(on ? '🔊 효과음을 켰어요!' : '🔇 효과음을 껐어요.');
+});
+
+btnToggleFullscreen?.addEventListener('click', async () => {
+  sound.playPop();
+  const entered = await pwa.toggleFullscreen();
+  syncFullscreenBtn(pwa.isFullscreen(), pwa.isFullscreenSupported());
+  if (entered) showToast('🖥️ 전체화면 모드로 전환했어요!');
+  else if (!pwa.isFullscreen()) showToast('🗗 전체화면 모드를 해제했어요.');
 });
 
 btnHeaderInstall?.addEventListener('click', handleInstallClick);

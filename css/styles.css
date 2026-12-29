@@ -218,6 +218,11 @@ button {
   border-color: #e5e7eb;
   opacity: 0.58;
 }
+.circle-btn.active-fs {
+  background: #ffe4f2;
+  border-color: #ff85b3;
+  color: var(--pink-dark);
+}
 
 .install-pill {
   display: inline-flex;
