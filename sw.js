@@ -1,4 +1,4 @@
-const CACHE_NAME = '4math-momo-pwa-v2';
+const CACHE_NAME = '4math-momo-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',

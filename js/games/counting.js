@@ -163,10 +163,10 @@ export function startCountingStage({ stageId, container, onBack, onComplete, onC
       if (q.answer === 0) {
         sound.speakClip('cnt_bask_zero', { force, fallbackText: fallback });
       } else {
-        sound.speakSequence([`cnt_bask_${q.theme.key}`, `cnt_${q.answer}`, 'cnt_bask_tail'], {
+        sound.speakSequence([`cnt_bask_${q.theme.key}`, `cnt_put_${q.answer}`], {
           force,
           fallbackText: fallback,
-          gapSec: 0.025,
+          gapSec: 0.015,
         });
       }
       return;

@@ -43,14 +43,14 @@ export const ADDITION_STAGES = [
 ];
 
 const TREATS = [
-  { emoji: '🍓', name: '딸기' },
-  { emoji: '🧁', name: '컵케이크' },
-  { emoji: '🍬', name: '사탕' },
-  { emoji: '🍑', name: '복숭아' },
-  { emoji: '🍒', name: '체리' },
-  { emoji: '🍪', name: '쿠키' },
-  { emoji: '🌸', name: '꽃잎' },
-  { emoji: '⭐', name: '별사탕' },
+  { emoji: '🍓', name: '딸기', hasBatchim: false },
+  { emoji: '🧁', name: '컵케이크', hasBatchim: false },
+  { emoji: '🍬', name: '사탕', hasBatchim: true },
+  { emoji: '🍑', name: '복숭아', hasBatchim: false },
+  { emoji: '🍒', name: '체리', hasBatchim: false },
+  { emoji: '🍪', name: '쿠키', hasBatchim: false },
+  { emoji: '🌸', name: '꽃잎', hasBatchim: true },
+  { emoji: '⭐', name: '별사탕', hasBatchim: true },
 ];
 
 const ROUND_LENGTH = 6;
@@ -128,10 +128,10 @@ export function startAdditionStage({ stageId, container, onBack, onComplete, onC
   function speakPrompt(force = false) {
     const q = currentQ();
     if (!q) return;
-    sound.speakSequence([`add_a_${q.a}`, `add_b_${q.b}`], {
+    const josa = [0, 1, 3, 6, 7, 8].includes(q.b) ? '은' : '는';
+    sound.speakClip(`add_${q.a}_${q.b}`, {
       force,
-      fallbackText: `${q.a} 더하기 ${q.b}는 얼마일까요?`,
-      gapSec: 0.025,
+      fallbackText: `${q.a} 더하기 ${q.b}${josa} 얼마일까요?`,
     });
   }
 
@@ -251,7 +251,7 @@ export function startAdditionStage({ stageId, container, onBack, onComplete, onC
           <div class="momo-mini-wrap">${renderMomoSVG({ mood: momoMood, size: 78, showBg: true })}</div>
           <div class="prompt-text-wrap">
             <div class="prompt-main">${q.a} + ${q.b}${[0, 1, 3, 6, 7, 8].includes(q.b) ? '은' : '는'} 얼마일까요?</div>
-            <div class="prompt-sub">${q.treat.name}를 합치면 모두 몇 개가 될까요?</div>
+            <div class="prompt-sub">${q.treat.name}${q.treat.hasBatchim ? '을' : '를'} 합치면 모두 몇 개가 될까요?</div>
           </div>
           <button type="button" class="speak-btn" id="btnSpeakPrompt" title="다시 듣기">🔊</button>
         </div>

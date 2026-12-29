@@ -194,14 +194,14 @@ function generateClockQuestions(stageId) {
 }
 
 function speakClockReading(hour, min, { force = true } = {}) {
-  const fallback = `${formatTimeWordsKR(hour, min, { includeJeonggak: true })}이에요!`;
-  if (min === 0) {
-    sound.speakClip(`clk_read_${hour}_0`, { force, fallbackText: fallback });
+  const fallback = formatTimeWordsKR(hour, min);
+  if (min % 5 === 0) {
+    sound.speakClip(`clk_time_${hour}_${min}`, { force, fallbackText: fallback });
   } else {
-    sound.speakSequence([`h_${hour}`, `m_${min}`, 'clk_tail_iyeyo'], {
+    sound.speakSequence([`h_${hour}`, `m_${min}`], {
       force,
       fallbackText: fallback,
-      gapSec: 0.02,
+      gapSec: 0.015,
     });
   }
 }
@@ -229,7 +229,7 @@ function startClockExplorer({ container, onBack }) {
   }
 
   function render() {
-    const readText = formatTimeWordsKR(current.hour, current.min, { includeJeonggak: true });
+    const readText = formatTimeWordsKR(current.hour, current.min);
 
     container.innerHTML = `
       <div class="sub-header">
@@ -346,28 +346,12 @@ export function startClockStage({ stageId, container, onBack, onComplete, onCele
     const fallback = getPromptText(q);
 
     if (q.format === 'set') {
-      const seq = ['clk_head_set', `h_${q.hour}`];
-      if (q.min === 0) {
-        seq.push('clk_tail_set_si');
-      } else {
-        seq.push(`m_${q.min}`, 'clk_tail_set_bun');
-      }
-      sound.speakSequence(seq, { force, fallbackText: fallback, gapSec: 0.025 });
+      sound.speakClip(`clk_set_${q.hour}_${q.min}`, { force, fallbackText: fallback });
       return;
     }
 
-    // pickClock
-    if (q.min === 0) {
-      sound.speakClip(`clk_find_${q.hour}_0`, { force, fallbackText: fallback });
-    } else if (q.min === 30) {
-      sound.speakClip(`clk_find_${q.hour}_30`, { force, fallbackText: fallback });
-    } else {
-      sound.speakSequence([`h_${q.hour}`, `m_${q.min}`, 'clk_tail_find_bun'], {
-        force,
-        fallbackText: fallback,
-        gapSec: 0.02,
-      });
-    }
+    // pickClock — 전 문항 통문장 신경망 보이스 재생
+    sound.speakClip(`clk_find_${q.hour}_${q.min}`, { force, fallbackText: fallback });
   }
 
   function handleCorrect(q) {
