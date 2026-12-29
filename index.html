@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>토끼네 수학 놀이터 (4math) — 숫자세기 · 한 자릿수 덧셈 · 디지털 시계</title>
+  <meta name="description" content="귀여운 토끼 모모와 함께 숫자세기(0~20), 한 자릿수 덧셈, 디지털 시계 읽기를 재미있게 배우는 아기자기한 어린이 수학 학습 PWA 앱" />
+  <meta name="theme-color" content="#ff85b3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="토끼수학" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <!-- 귀엽고 동글동글한 한글 웹폰트 (오프라인 시 시스템 글꼴로 자연스럽게 폴백) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <button type="button" class="brand-btn" id="btnHomeBrand" aria-label="홈으로 가기">
+        <img src="./icons/icon-192.png" alt="토끼네 수학 놀이터 아이콘" class="brand-icon" width="44" height="44" />
+        <div class="brand-text">
+          <span class="brand-title">토끼네 수학 놀이터</span>
+          <span class="brand-sub">모모와 숫자세기 · 덧셈 · 시계</span>
+        </div>
+      </button>
+
+      <div class="top-actions">
+        <button type="button" class="star-pill" id="btnStarsNav" title="모모 꾸미기 방">
+          <span>⭐</span>
+          <span id="totalStarsLabel">5</span>
+        </button>
+
+        <button type="button" class="circle-btn" id="btnToggleRead" title="문제 자동 읽어주기 켜기/끄기" aria-pressed="true">
+          🗣️
+        </button>
+
+        <button type="button" class="circle-btn" id="btnToggleSfx" title="효과음 켜기/끄기" aria-pressed="true">
+          🔊
+        </button>
+
+        <button type="button" class="install-pill" id="btnHeaderInstall">
+          <span>📲</span>
+          <span>앱 설치</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Easy PWA Install Banner -->
+    <section class="install-banner hidden" id="installBanner" aria-label="앱 간편 설치 안내">
+      <div class="install-banner-left">
+        <img src="./icons/icon-192.png" alt="모모 아이콘" width="42" height="42" />
+        <div>
+          <div class="install-banner-title">홈 화면에 <strong>토끼네 수학 놀이터</strong> 추가하기 🎀</div>
+          <div class="install-banner-desc">설치하면 귀여운 토끼 아이콘으로 오프라인에서도 바로 놀 수 있어요!</div>
+        </div>
+      </div>
+      <div class="install-banner-actions">
+        <button type="button" class="btn-banner-go" id="btnBannerInstall">📲 설치</button>
+        <button type="button" class="btn-banner-close" id="btnDismissBanner" aria-label="배너 닫기">✕</button>
+      </div>
+    </section>
+
+    <!-- Dynamic Main Screen -->
+    <main class="main-content" id="mainView"></main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div>🐰 토끼네 수학 놀이터 (4math) · 숫자세기(0~20) · 한 자릿수 덧셈 · 디지털 시계 읽기</div>
+      <div class="footer-links">
+        <button type="button" class="link-btn" id="btnFooterInstall">📲 앱 설치 방법 보기</button>
+        <span>·</span>
+        <button type="button" class="link-btn" id="btnResetProgress">🔄 학습 기록 초기화</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Install Guide Modal -->
+  <div class="modal-backdrop hidden" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-head-brand">
+          <img src="./icons/icon-192.png" alt="토끼네 수학 놀이터" width="46" height="46" />
+          <h2 id="installModalTitle">토끼네 수학 놀이터 앱 설치 🎀</h2>
+        </div>
+        <button type="button" class="btn-banner-close" id="btnCloseInstallModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" id="installModalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="candy-btn" id="btnModalNativeInstall" style="display:none;">📲 지금 설치하기</button>
+        <button type="button" class="candy-btn soft" id="btnModalOk">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti & Toast -->
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <div class="toast hidden" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

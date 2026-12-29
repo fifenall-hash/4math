@@ -1,0 +1,34 @@
+{
+  "name": "토끼네 수학 놀이터 (4math)",
+  "short_name": "토끼수학",
+  "description": "귀여운 토끼 모모와 함께하는 숫자세기(0~20), 한 자릿수 덧셈, 디지털 시계 읽기 학습 PWA 앱",
+  "lang": "ko-KR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#fff5f9",
+  "theme_color": "#ff85b3",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
