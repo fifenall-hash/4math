@@ -1762,6 +1762,28 @@ button {
   text-overflow: ellipsis;
 }
 
+.bgm-status-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+.bgm-now-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #ffd6e8;
+  color: var(--pink-dark);
+  font-size: 0.78rem;
+}
+.bgm-now-pill.muted {
+  color: var(--text-soft);
+  border-color: #e5e7eb;
+  opacity: 0.75;
+}
+
 .app-footer {
   margin-top: auto;
   padding-top: 8px;
@@ -1805,6 +1827,27 @@ button {
 }
 
 @media (max-width: 520px) {
+  .top-bar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .top-actions {
+    gap: 4px;
+  }
+  .circle-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    font-size: 0.96rem;
+  }
+  .star-pill {
+    padding: 5px 9px;
+    font-size: 0.88rem;
+  }
+  .install-pill {
+    padding: 7px 9px;
+    font-size: 0.78rem;
+  }
   .stage-grid,
   .bonus-grid {
     grid-template-columns: 1fr;

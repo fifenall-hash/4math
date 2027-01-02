@@ -4,6 +4,8 @@
  * - 2순위(폴백): 자연스러운 신경망 한국어 Web Speech 음성
  */
 
+import { bgm } from './bgm.js';
+
 const SOUND_PREF_KEY = '4math_momo_sound_v1';
 
 const COUNT_SCALE = [
@@ -66,7 +68,10 @@ class SoundEngine {
   _ensureCtx() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+        bgm.attachContext(this.ctx);
+      }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
@@ -208,6 +213,7 @@ class SoundEngine {
       if (token !== this.voiceToken) return;
 
       let cursor = ctx.currentTime + 0.02;
+      const startTime = cursor;
       for (const buf of buffers) {
         if (!buf) continue;
         const src = ctx.createBufferSource();
@@ -224,6 +230,8 @@ class SoundEngine {
         };
         cursor += Math.max(0.05, buf.duration + gapSec);
       }
+      const totalMs = Math.max(400, Math.round((cursor - startTime) * 1000) + 180);
+      bgm.duckForVoice(totalMs);
     } catch {
       if (token === this.voiceToken && fallbackText) {
         this.speak(fallbackText, { force });
@@ -286,6 +294,9 @@ class SoundEngine {
       const best = this._pickBestKoreanVoice();
       if (best) utter.voice = best;
 
+      bgm.duckForVoice(Math.min(5000, Math.max(1200, cleaned.length * 140)));
+      utter.onend = () => bgm.unduck();
+      utter.onerror = () => bgm.unduck();
       window.speechSynthesis.speak(utter);
     } catch {
       // ignore TTS errors
@@ -315,6 +326,7 @@ class SoundEngine {
     } catch {
       // ignore
     }
+    bgm.unduck();
   }
 }
 

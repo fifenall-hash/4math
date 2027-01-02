@@ -1,4 +1,4 @@
-const CACHE_NAME = '4math-momo-pwa-v4';
+const CACHE_NAME = '4math-momo-pwa-v5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const APP_SHELL = [
   './favicon.ico',
   './css/styles.css',
   './js/app.js',
+  './js/bgm.js',
   './js/bunny.js',
   './js/sound.js',
   './js/storage.js',

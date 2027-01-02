@@ -4,6 +4,7 @@
 
 import { renderMomoSVG } from './bunny.js';
 import { sound } from './sound.js';
+import { bgm } from './bgm.js';
 import { store, BUNNY_ITEMS, STICKERS } from './storage.js';
 import { PWAManager } from './pwa.js';
 import { COUNTING_STAGES, startCountingStage } from './games/counting.js';
@@ -15,8 +16,10 @@ const totalStarsLabel = document.getElementById('totalStarsLabel');
 const btnHomeBrand = document.getElementById('btnHomeBrand');
 const btnStarsNav = document.getElementById('btnStarsNav');
 const btnToggleRead = document.getElementById('btnToggleRead');
+const btnToggleBgm = document.getElementById('btnToggleBgm');
 const btnToggleSfx = document.getElementById('btnToggleSfx');
 const btnToggleFullscreen = document.getElementById('btnToggleFullscreen');
+const bgmNowPlaying = document.getElementById('bgmNowPlaying');
 const btnHeaderInstall = document.getElementById('btnHeaderInstall');
 const installBanner = document.getElementById('installBanner');
 const btnBannerInstall = document.getElementById('btnBannerInstall');
@@ -83,9 +86,28 @@ function syncHeader() {
     btnToggleSfx.setAttribute('aria-pressed', String(sound.sfxEnabled));
     btnToggleSfx.textContent = sound.sfxEnabled ? '🔊' : '🔇';
   }
+  syncBgmUI(bgm.getCurrentTrackInfo());
+}
+
+function syncBgmUI(info) {
+  if (btnToggleBgm) {
+    btnToggleBgm.classList.toggle('off', !info.enabled);
+    btnToggleBgm.setAttribute('aria-pressed', String(info.enabled));
+    btnToggleBgm.textContent = info.enabled ? '🎵' : '🔕';
+  }
+  if (bgmNowPlaying) {
+    if (!info.enabled) {
+      bgmNowPlaying.textContent = '🔕 배경음악 꺼짐';
+      bgmNowPlaying.classList.add('muted');
+    } else {
+      bgmNowPlaying.textContent = `🎵 ${info.emoji} ${info.title || '모모의 딸기우유 오르골'}`;
+      bgmNowPlaying.classList.remove('muted');
+    }
+  }
 }
 
 store.subscribe(syncHeader);
+bgm.subscribe(syncBgmUI);
 
 /* ================= PWA Install & Fullscreen UI ================= */
 function syncFullscreenBtn(isFs, supported = true) {
@@ -164,6 +186,7 @@ async function handleInstallClick() {
 /* ================= Screens ================= */
 function renderHome() {
   sound.stopSpeak();
+  bgm.playTrack('home');
   const countProg = store.getModuleProgress('count_');
   const addProg = store.getModuleProgress('add_');
   const clockProg = store.getModuleProgress('clock_');
@@ -285,6 +308,7 @@ function renderHome() {
 
 function renderStageSelect(moduleKey) {
   sound.stopSpeak();
+  bgm.playTrack('home');
   const meta = {
     counting: {
       title: '🍓 숫자 세기 (0 ~ 20)',
@@ -352,11 +376,19 @@ function renderStageSelect(moduleKey) {
     card.addEventListener('click', () => {
       sound.playPop();
       const stageId = card.dataset.stageId;
+      bgm.playTrack(stageId);
       const commonArgs = {
         stageId,
         container: mainView,
         onBack: () => renderStageSelect(moduleKey),
-        onComplete: renderRoundComplete,
+        onComplete: (res) =>
+          renderRoundComplete({
+            ...res,
+            replay: () => {
+              bgm.playTrack(stageId);
+              res.replay();
+            },
+          }),
         onCelebrate: launchConfetti,
       };
       if (moduleKey === 'counting') startCountingStage(commonArgs);
@@ -387,7 +419,6 @@ function renderRoundComplete({ stageTitle, earnedStars, newlySticker, replay, ba
 
       <div class="result-actions">
         <button type="button" class="candy-btn" id="btnReplayStage">🔄 한 번 더 놀기</button>
-        <button type="button" class="candy-btn lav" id="btnGoDressup">🎀 모모 꾸미러 가기</button>
         <button type="button" class="candy-btn soft" id="btnGoStages">📋 단계 목록으로</button>
       </div>
     </section>
@@ -396,10 +427,6 @@ function renderRoundComplete({ stageTitle, earnedStars, newlySticker, replay, ba
   mainView.querySelector('#btnReplayStage')?.addEventListener('click', () => {
     sound.playPop();
     replay();
-  });
-  mainView.querySelector('#btnGoDressup')?.addEventListener('click', () => {
-    sound.playPop();
-    renderDressupRoom();
   });
   mainView.querySelector('#btnGoStages')?.addEventListener('click', () => {
     sound.playPop();
@@ -410,6 +437,7 @@ function renderRoundComplete({ stageTitle, earnedStars, newlySticker, replay, ba
 /* ================= 모모 꾸미기 방 ================= */
 function renderDressupRoom() {
   sound.stopSpeak();
+  bgm.playTrack('boutique');
   const tabs = [
     { id: 'head', label: '🎀 머리 장식' },
     { id: 'prop', label: '🪄 소품·날개' },
@@ -503,6 +531,7 @@ function renderDressupRoom() {
 /* ================= 칭찬 스티커 도감 ================= */
 function renderStickerBook() {
   sound.stopSpeak();
+  bgm.playTrack('boutique');
   const owned = new Set(store.state.stickers);
 
   mainView.innerHTML = `
@@ -554,6 +583,13 @@ btnToggleRead?.addEventListener('click', () => {
   const on = sound.toggleAutoRead();
   syncHeader();
   showToast(on ? '🗣️ 문제 자동 읽어주기를 켰어요!' : '🤫 문제 자동 읽어주기를 껐어요.');
+});
+
+btnToggleBgm?.addEventListener('click', () => {
+  const on = bgm.toggle();
+  const info = bgm.getCurrentTrackInfo();
+  syncBgmUI(info);
+  showToast(on ? `🎵 배경음악 켜짐 · ${info.title}` : '🔕 배경음악을 껐어요.');
 });
 
 btnToggleSfx?.addEventListener('click', () => {
